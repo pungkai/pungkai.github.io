@@ -10,8 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@500;700;900&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
 
 <script src="config.js"></script>
-<!-- รูปที่ล็อกแล้ว (ถ้ายังไม่มีไฟล์นี้ ไม่เป็นไร เว็บยังทำงานปกติ) -->
-<script src="photos.js"></script>
+
 <script>
   // ถ้าโหลด config.js ไม่ได้ หรือในไฟล์มีจุดผิด → แจ้งเตือนบนหน้าเว็บ
   window.addEventListener('DOMContentLoaded', function(){
@@ -128,16 +127,16 @@ img{max-width:100%;display:block}
 }
 .logo{font-family:'Great Vibes',cursive;font-size:2.1rem;color:var(--gold2);line-height:1;text-shadow:0 0 14px rgba(194,24,43,.7);justify-self:start}
 .menu{display:flex;gap:clamp(10px,2.2vw,30px)}
-.menu a{
+.menu button{
   position:relative;font-size:.92rem;letter-spacing:.08em;color:#cfc6bc;padding:6px 2px;cursor:pointer;transition:color .3s;
 }
-.menu a::after{
+.menu button::after{
   content:'';position:absolute;left:50%;bottom:0;width:0;height:2px;background:linear-gradient(90deg,var(--red2),var(--gold));
   transform:translateX(-50%);transition:width .35s var(--ease);box-shadow:0 0 10px var(--red2);
 }
-.menu a:hover{color:#fff}
-.menu a.active{color:var(--gold2)}
-.menu a.active::after,.menu a:hover::after{width:100%}
+.menu button:hover{color:#fff}
+.menu button.active{color:var(--gold2)}
+.menu button.active::after,.menu button:hover::after{width:100%}
 .menu .sep{color:rgba(255,255,255,.15)}
 .burger{display:none;justify-self:end;width:42px;height:42px;position:relative}
 .burger span{position:absolute;left:10px;right:10px;height:2px;background:var(--gold2);transition:.35s var(--ease)}
@@ -235,7 +234,7 @@ img{max-width:100%;display:block}
 .eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--red2);box-shadow:0 0 12px var(--red2);animation:blink 1.6s steps(1) infinite}
 .poster-title{
   font-family:'Cinzel',serif;font-weight:900;text-transform:uppercase;
-  font-size:clamp(1.6rem,4.3vw,4.1rem);line-height:1.04;letter-spacing:.03em;overflow-wrap:anywhere;
+  font-size:clamp(1.4rem,3.5vw,3.9rem);line-height:1.04;letter-spacing:.02em;overflow-wrap:normal;
   background:linear-gradient(180deg,#ffffff 0%,#f3e6d0 45%,#b8955a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 0 26px rgba(194,24,43,.55)) drop-shadow(0 6px 0 rgba(0,0,0,.6));
 }
@@ -531,8 +530,8 @@ img{max-width:100%;display:block}
     clip-path:inset(0 0 100% 0);transition:clip-path .45s var(--ease);
   }
   .nav.open .menu{clip-path:inset(0 0 0 0)}
-  .menu a{padding:14px 28px;font-size:1rem}
-  .menu a::after{left:28px;transform:none;bottom:8px}
+  .menu button{padding:14px 28px;font-size:1rem;text-align:left}
+  .menu button::after{left:28px;transform:none;bottom:8px}
   .menu .sep{display:none}
 
   .hero{grid-template-columns:1fr;text-align:center;padding:50px 0 30px;min-height:auto}
@@ -584,14 +583,14 @@ img{max-width:100%;display:block}
 
 <!-- 🧭 เมนู -->
 <header class="nav" id="nav">
-  <a class="logo" data-go="home" href="#home">pungkai</a>
+  <button class="logo" type="button" data-go="home">pungkai</button>
   <nav class="menu" id="menu">
-    <a data-go="home" href="#home">Home</a><span class="sep">|</span>
-    <a data-go="music" href="#music">Music</a><span class="sep">|</span>
-    <a data-go="hobby" href="#hobby">Hobby</a><span class="sep">|</span>
-    <a data-go="memory" href="#memory">Memory</a><span class="sep">|</span>
-    <a data-go="friendship" href="#friendship">FriendShip</a><span class="sep">|</span>
-    <a data-go="maid" href="#maid">Maid</a>
+    <button type="button" data-go="home">Home</button><span class="sep">|</span>
+    <button type="button" data-go="music">Music</button><span class="sep">|</span>
+    <button type="button" data-go="hobby">Hobby</button><span class="sep">|</span>
+    <button type="button" data-go="memory">Memory</button><span class="sep">|</span>
+    <button type="button" data-go="friendship">FriendShip</button><span class="sep">|</span>
+    <button type="button" data-go="maid">Maid</button>
   </nav>
   <button class="burger" id="burger" type="button" aria-label="เปิดเมนู"><span></span><span></span><span></span></button>
 </header>
@@ -756,7 +755,7 @@ img{max-width:100%;display:block}
   const isImg = u => {
     u = String(u || '').trim();
     if (!u) return false;
-    if (isHttp(u)) return true;
+    if (isHttp(u) || /^data:image\//i.test(u)) return true;
     return !/^[a-z][a-z0-9+.-]*:/i.test(u) && !u.startsWith('//');
   };
   const EDIT = CONFIG.editMode === true;
@@ -971,6 +970,7 @@ img{max-width:100%;display:block}
     $('#plTitle').textContent = song.title;
     $('#plArtist').textContent = song.artist;
     $('#plOpen').href = song.url;
+    $('#plOpen').onclick = ev => { ev.preventDefault(); window.open(song.url, '_blank', 'noopener'); };
     player.classList.add('open');
   }
   function closePlayer(){
@@ -1141,7 +1141,7 @@ img{max-width:100%;display:block}
   const nav = $('#nav');
   let switching = false;
   function setActiveMenu(name){
-    $$('.menu a').forEach(a => a.classList.toggle('active', a.dataset.go === name));
+    $('.menu [data-go]').forEach(a => a.classList.toggle('active', a.dataset.go === name));
   }
   function go(name){
     if (!PAGES.includes(name)) name = 'home';
@@ -1158,11 +1158,11 @@ img{max-width:100%;display:block}
       cur.classList.remove('active', 'leaving');
       next.classList.add('active', 'entering');
       window.scrollTo(0, 0);
-      requestAnimationFrame(() => requestAnimationFrame(() => {
+      setTimeout(() => {
         next.classList.remove('entering');
         switching = false;
         onScroll();
-      }));
+      }, 40);
     }, 380);
   }
   document.addEventListener('click', e => {
