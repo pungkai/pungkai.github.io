@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>pungkai — Poravit Samakkeekoasakun</title>
+<meta name="claude:search" content="A dark cinematic personal website for pungkai with a typewriter opening scene, movie-poster hero, music rows linking to YouTube, hobby game cards, a glowing school-memory timeline, friend gallery and end credits. Thai-language single-page site styled like a movie theater.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@500;700;900&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<script src="config.js"></script>
+<!-- รูปที่ล็อกแล้ว (ถ้ายังไม่มีไฟล์นี้ ไม่เป็นไร เว็บยังทำงานปกติ) -->
+<script src="photos.js"></script>
+<script>
+  // ถ้าโหลด config.js ไม่ได้ หรือในไฟล์มีจุดผิด → แจ้งเตือนบนหน้าเว็บ
+  window.addEventListener('DOMContentLoaded', function(){
+    if (typeof CONFIG === 'undefined' || typeof MUSIC === 'undefined') {
+      document.body.classList.remove('locked');
+      document.body.innerHTML = '<div style="max-width:620px;margin:15vh auto;padding:28px;border:1px solid #c2182b;border-radius:14px;background:#140809;color:#f3e6d0;font-family:Prompt,sans-serif;line-height:1.8">'
+        + '<h2 style="color:#ff6b78;margin-bottom:10px">ไฟล์ config.js มีจุดผิด หรือหาไฟล์ไม่เจอ</h2>'
+        + '<p>• เช็กว่าไฟล์ <b>config.js</b> อยู่โฟลเดอร์เดียวกับ <b>index.html</b></p>'
+        + '<p>• ย้อนดูบรรทัดที่เพิ่งแก้ ว่าลืมเครื่องหมาย <b>"</b> หรือ <b>,</b> ไหม</p></div>';
+    }
+  });
+</script>
+
+<style>
+/* =====================================================================
+   🎨 THEME
+   ===================================================================== */
+:root{
+  --bg:#040303;
+  --bg2:#0d0707;
+  --blood:#5a0610;
+  --red:#8b0f1a;
+  --red2:#c2182b;
+  --gold:#c9a25b;
+  --gold2:#e8c77d;
+  --text:#ece6de;
+  --muted:#9d948a;
+  --card:#100909;
+  --radius:12px;
+  --nav-h:68px;
+  --ease:cubic-bezier(.22,.8,.24,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:auto;-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Prompt',system-ui,sans-serif;font-weight:300;line-height:1.75;
+  overflow-x:hidden;min-height:100vh;
+}
+body.locked{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit}
+img{max-width:100%;display:block}
+.script{font-family:'Great Vibes',cursive;font-weight:400;letter-spacing:.01em}
+.container{width:min(1180px,92vw);margin:0 auto}
+
+/* =====================================================================
+   🎞️ OVERLAY EFFECTS (film grain / flicker / spotlight / vignette)
+   ===================================================================== */
+.fx{position:fixed;pointer-events:none}
+.fx-grain{
+  inset:-50%;width:200%;height:200%;z-index:95;opacity:.075;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation:grain .9s steps(6) infinite;
+}
+@keyframes grain{
+  0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}
+  60%{transform:translate(-6%,-2%)}80%{transform:translate(5%,4%)}100%{transform:translate(-2%,6%)}
+}
+.fx-flicker{inset:0;z-index:94;background:rgba(255,236,210,.025);mix-blend-mode:screen;animation:flicker 5s infinite}
+@keyframes flicker{
+  0%,100%{opacity:.6}7%{opacity:.2}9%{opacity:.85}12%{opacity:.4}40%{opacity:.7}
+  42%{opacity:.25}44%{opacity:.75}70%{opacity:.5}72%{opacity:.9}74%{opacity:.45}
+}
+.fx-spot{
+  inset:0;z-index:93;--mx:50vw;--my:40vh;
+  background:radial-gradient(circle 320px at var(--mx) var(--my),
+    rgba(255,205,160,.085) 0%, rgba(255,160,120,.03) 35%, rgba(0,0,0,0) 60%, rgba(0,0,0,.32) 100%);
+  transition:opacity .6s;
+}
+.fx-vignette{inset:0;z-index:92;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.65) 100%)}
+@media (hover:none){.fx-spot{display:none}}
+
+/* =====================================================================
+   🎬 INTRO (ฉากเปิดเรื่อง)
+   ===================================================================== */
+#intro{
+  position:fixed;inset:0;z-index:200;background:#000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  text-align:center;padding:24px;transition:opacity 1.2s var(--ease),visibility 1.2s;
+}
+#intro.done{opacity:0;visibility:hidden}
+#intro::before{
+  content:'';position:absolute;left:50%;top:50%;width:70vmin;height:40vmin;transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side,rgba(139,15,26,.35),transparent);filter:blur(30px);
+  opacity:0;animation:introGlow 3s 1.2s forwards;
+}
+@keyframes introGlow{to{opacity:1}}
+.intro-name{
+  position:relative;font-family:'Cinzel',serif;font-weight:700;
+  font-size:clamp(1.3rem,4.2vw,3.2rem);letter-spacing:.08em;color:#f4ece0;
+  text-shadow:0 0 24px rgba(194,24,43,.55);min-height:1.4em;
+}
+.cursor{display:inline-block;width:.08em;height:1em;margin-left:.08em;vertical-align:-.12em;background:var(--gold2);animation:blink .8s steps(1) infinite;box-shadow:0 0 12px var(--gold2)}
+@keyframes blink{50%{opacity:0}}
+.intro-nick{
+  position:relative;font-family:'Great Vibes',cursive;font-size:clamp(2rem,6vw,3.6rem);color:var(--gold2);
+  opacity:0;transform:translateY(10px);filter:blur(6px);
+  transition:all 1.4s var(--ease);text-shadow:0 0 18px rgba(232,199,125,.6),0 0 40px rgba(194,24,43,.5);
+}
+.intro-nick.show{opacity:1;transform:none;filter:none}
+.intro-skip{position:absolute;right:24px;bottom:24px;font-size:.8rem;letter-spacing:.2em;color:var(--muted);padding:8px 14px;border:1px solid rgba(255,255,255,.12);border-radius:999px;transition:.3s}
+.intro-skip:hover{color:var(--gold2);border-color:var(--gold)}
+
+/* =====================================================================
+   🧭 NAV
+   ===================================================================== */
+.nav{
+  position:sticky;top:0;z-index:80;height:var(--nav-h);
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 clamp(16px,4vw,44px);
+  background:rgba(4,3,3,.62);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(194,24,43,.18);
+}
+.logo{font-family:'Great Vibes',cursive;font-size:2.1rem;color:var(--gold2);line-height:1;text-shadow:0 0 14px rgba(194,24,43,.7);justify-self:start}
+.menu{display:flex;gap:clamp(10px,2.2vw,30px)}
+.menu a{
+  position:relative;font-size:.92rem;letter-spacing:.08em;color:#cfc6bc;padding:6px 2px;cursor:pointer;transition:color .3s;
+}
+.menu a::after{
+  content:'';position:absolute;left:50%;bottom:0;width:0;height:2px;background:linear-gradient(90deg,var(--red2),var(--gold));
+  transform:translateX(-50%);transition:width .35s var(--ease);box-shadow:0 0 10px var(--red2);
+}
+.menu a:hover{color:#fff}
+.menu a.active{color:var(--gold2)}
+.menu a.active::after,.menu a:hover::after{width:100%}
+.menu .sep{color:rgba(255,255,255,.15)}
+.burger{display:none;justify-self:end;width:42px;height:42px;position:relative}
+.burger span{position:absolute;left:10px;right:10px;height:2px;background:var(--gold2);transition:.35s var(--ease)}
+.burger span:nth-child(1){top:14px}.burger span:nth-child(2){top:20px}.burger span:nth-child(3){top:26px}
+.nav.open .burger span:nth-child(1){top:20px;transform:rotate(45deg)}
+.nav.open .burger span:nth-child(2){opacity:0}
+.nav.open .burger span:nth-child(3){top:20px;transform:rotate(-45deg)}
+
+/* =====================================================================
+   📄 PAGES + TRANSITION
+   ===================================================================== */
+.page{display:none;position:relative;transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.page.active{display:block}
+.page.entering{opacity:0;transform:translateY(26px)}
+.page.leaving{opacity:0;transform:translateY(-18px)}
+
+.page-head{position:relative;isolation:isolate;text-align:center;padding:clamp(50px,9vw,90px) 20px 30px}
+.page-head::before{
+  content:'';position:absolute;left:50%;top:52%;width:min(620px,92vw);height:230px;transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side,rgba(194,24,43,.5),rgba(90,6,16,.25) 55%,transparent);
+  filter:blur(22px);z-index:-1;animation:breathe 6s ease-in-out infinite;
+}
+@keyframes breathe{50%{opacity:.6;transform:translate(-50%,-50%) scale(1.08)}}
+.page-title{
+  font-size:clamp(3.6rem,11vw,7.4rem);line-height:1.05;color:var(--gold2);
+  text-shadow:0 0 16px rgba(232,199,125,.35),0 0 60px rgba(194,24,43,.7);
+}
+.page-sub{margin-top:6px;font-size:.85rem;letter-spacing:.4em;color:var(--muted)}
+.section-title{display:flex;align-items:baseline;gap:14px;margin:60px 0 26px}
+.section-title .script{font-size:2.6rem;color:var(--gold2);text-shadow:0 0 20px rgba(194,24,43,.6)}
+.section-title h3{font-weight:500;font-size:1.25rem;letter-spacing:.06em}
+.section-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(194,24,43,.6),transparent)}
+
+/* scroll reveal */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+/* =====================================================================
+   🃏 CARD + IMAGE SLOT
+   ===================================================================== */
+.card{
+  background:linear-gradient(160deg,#150b0c,#0a0606);border:1px solid rgba(255,255,255,.05);border-radius:var(--radius);
+  box-shadow:0 18px 40px rgba(0,0,0,.65);transition:transform .45s var(--ease),box-shadow .45s,border-color .45s;
+}
+.card:hover{transform:translateY(-8px);border-color:rgba(194,24,43,.7);box-shadow:0 24px 50px rgba(0,0,0,.8),0 0 0 1px rgba(194,24,43,.45),0 0 32px rgba(194,24,43,.45)}
+
+.slot{
+  position:relative;width:100%;aspect-ratio:var(--ar,3/4);border-radius:10px;overflow:hidden;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  background-color:#120a0b;
+  background-image:
+    radial-gradient(120% 80% at 50% 0%,rgba(139,15,26,.38),transparent 60%),
+    repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 10px,transparent 10px 20px);
+  background-size:cover;background-position:center;
+  border:1px dashed rgba(201,162,91,.35);transition:border-color .3s;
+}
+.slot:hover{border-color:var(--gold)}
+.slot.has-img{border:1px solid rgba(255,255,255,.06)}
+.slot-ph{display:flex;flex-direction:column;align-items:center;gap:6px;color:#bfb2a2;padding:12px;pointer-events:none}
+.slot-ph svg{width:34px;height:34px;opacity:.75;stroke:var(--gold)}
+.slot-ph span{font-size:.95rem;font-weight:400}
+.slot-ph small{font-size:.72rem;color:var(--muted)}
+.slot.has-img .slot-ph{display:none}
+.slot-btn{
+  position:absolute;right:8px;bottom:8px;z-index:3;font-size:.72rem;padding:4px 10px;border-radius:999px;
+  background:rgba(0,0,0,.65);border:1px solid rgba(232,199,125,.4);color:var(--gold2);opacity:0;transition:opacity .3s;
+}
+.slot.has-img:hover .slot-btn{opacity:1}
+.slot:not(.has-img) .slot-btn{display:none}
+@media (hover:none){.slot.has-img .slot-btn{opacity:1}}
+/* โหมดดูอย่างเดียว (editMode: false) */
+.view-mode .slot{cursor:default}
+.view-mode .slot:hover{border-color:rgba(201,162,91,.35)}
+.view-mode .slot[data-lightbox].has-img{cursor:zoom-in}
+.view-mode .slot-btn{display:none!important}
+.view-mode .cap{border-bottom-color:transparent;cursor:default}
+
+/* =====================================================================
+   🏠 HOME
+   ===================================================================== */
+.parallax{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.glow{position:absolute;border-radius:50%;filter:blur(70px);will-change:transform}
+.g1{width:60vw;height:60vw;max-width:780px;max-height:780px;left:-12vw;top:-10vh;background:radial-gradient(closest-side,rgba(139,15,26,.55),transparent)}
+.g2{width:45vw;height:45vw;max-width:600px;max-height:600px;right:-10vw;top:30vh;background:radial-gradient(closest-side,rgba(194,24,43,.35),transparent)}
+.g3{width:40vw;height:40vw;max-width:520px;max-height:520px;left:30vw;top:110vh;background:radial-gradient(closest-side,rgba(201,162,91,.16),transparent)}
+.g4{width:50vw;height:50vw;max-width:700px;max-height:700px;right:5vw;top:170vh;background:radial-gradient(closest-side,rgba(90,6,16,.6),transparent)}
+#page-home{isolation:isolate}
+
+.hero{
+  min-height:calc(100vh - var(--nav-h));width:min(1220px,92vw);margin:0 auto;
+  display:grid;grid-template-columns:1.35fr .85fr;gap:clamp(30px,5vw,70px);align-items:center;padding:40px 0;
+}
+.hero-script{font-size:clamp(2.4rem,5vw,3.6rem);color:var(--gold2);opacity:.85;text-shadow:0 0 22px rgba(194,24,43,.8);line-height:1}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;margin:14px 0 12px;font-size:.75rem;letter-spacing:.45em;color:var(--muted)}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--red2);box-shadow:0 0 12px var(--red2);animation:blink 1.6s steps(1) infinite}
+.poster-title{
+  font-family:'Cinzel',serif;font-weight:900;text-transform:uppercase;
+  font-size:clamp(1.6rem,4.3vw,4.1rem);line-height:1.04;letter-spacing:.03em;overflow-wrap:anywhere;
+  background:linear-gradient(180deg,#ffffff 0%,#f3e6d0 45%,#b8955a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 26px rgba(194,24,43,.55)) drop-shadow(0 6px 0 rgba(0,0,0,.6));
+}
+.poster-title span{display:block}
+.nick{
+  margin-top:10px;font-family:'Great Vibes',cursive;font-size:clamp(2rem,4vw,2.9rem);color:var(--gold2);
+  text-shadow:0 0 10px rgba(232,199,125,.8),0 0 30px rgba(232,199,125,.45),0 0 60px rgba(194,24,43,.5);
+  animation:nickGlow 4s ease-in-out infinite;
+}
+@keyframes nickGlow{50%{text-shadow:0 0 6px rgba(232,199,125,.5),0 0 18px rgba(232,199,125,.25),0 0 40px rgba(194,24,43,.3)}}
+.tagline{margin-top:16px;max-width:560px;color:#cdc3b8;font-size:1.02rem}
+.hero-line{margin-top:26px;display:flex;gap:12px;align-items:center;color:var(--muted);font-size:.72rem;letter-spacing:.35em}
+.hero-line::before{content:'';width:60px;height:1px;background:var(--gold)}
+
+/* 3D tilt frame */
+.tilt-wrap{perspective:1000px;justify-self:center;width:min(380px,80vw)}
+.tilt{
+  position:relative;border-radius:16px;padding:12px;transform-style:preserve-3d;
+  background:linear-gradient(150deg,rgba(201,162,91,.5),rgba(90,6,16,.6) 40%,rgba(20,8,8,.9) 70%,rgba(201,162,91,.4));
+  box-shadow:0 30px 70px rgba(0,0,0,.85),0 0 50px rgba(139,15,26,.45);
+  transition:transform .25s ease-out,box-shadow .4s;--gx:50%;--gy:30%;
+}
+.tilt:hover{box-shadow:0 40px 80px rgba(0,0,0,.9),0 0 70px rgba(194,24,43,.65)}
+.tilt .slot{--ar:4/5;border-radius:10px;transform:translateZ(30px)}
+.shine{position:absolute;inset:12px;border-radius:10px;overflow:hidden;pointer-events:none;transform:translateZ(31px);
+  background:radial-gradient(circle at var(--gx) var(--gy),rgba(255,240,220,.22),transparent 45%);mix-blend-mode:screen}
+.shine::after{
+  content:'';position:absolute;top:-20%;left:-60%;width:40%;height:140%;transform:rotate(18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,240,220,.28),transparent);animation:sweep 5s ease-in-out infinite;
+}
+@keyframes sweep{0%,55%{left:-60%}85%,100%{left:130%}}
+.frame-label{text-align:center;margin-top:16px;font-size:.72rem;letter-spacing:.4em;color:var(--muted)}
+
+/* quote */
+.quote-box{
+  position:relative;margin:30px auto 0;max-width:860px;padding:clamp(34px,6vw,60px) clamp(22px,5vw,60px);text-align:center;
+  border-radius:18px;background:radial-gradient(ellipse at center,rgba(90,6,16,.45),rgba(10,5,5,.9) 70%);
+  border:1px solid rgba(201,162,91,.25);box-shadow:inset 0 0 60px rgba(0,0,0,.8),0 0 40px rgba(139,15,26,.25);
+}
+.quote-mark{position:absolute;top:-34px;left:50%;transform:translateX(-50%);font-family:'Cinzel',serif;font-size:6rem;line-height:1;color:var(--red2);text-shadow:0 0 24px var(--red2)}
+.quote-text{font-size:clamp(1.4rem,3.4vw,2.2rem);font-weight:500;line-height:1.6;color:#f6e9d4}
+.quote-text .ch{display:inline;white-space:pre-wrap;animation:pulseGlow 3.6s ease-in-out infinite}
+@keyframes pulseGlow{
+  0%,100%{text-shadow:0 0 4px rgba(232,199,125,.25);color:#e9dcc6}
+  50%{text-shadow:0 0 12px rgba(232,199,125,.95),0 0 28px rgba(194,24,43,.85);color:#fff6e6}
+}
+.quote-author{display:block;margin-top:18px;color:var(--gold);letter-spacing:.2em;font-size:.9rem}
+
+/* story */
+.story{
+  position:relative;margin:80px auto 40px;max-width:980px;display:grid;grid-template-columns:54px 1fr;
+  border-radius:16px;overflow:hidden;
+}
+.film-strip{
+  background:#0b0606;border-right:1px solid rgba(255,255,255,.05);
+  background-image:repeating-linear-gradient(180deg,transparent 0 14px,rgba(201,162,91,.35) 14px 28px,transparent 28px 42px);
+  background-size:14px 42px;background-repeat:repeat-y;background-position:center;
+}
+.story-body{padding:clamp(26px,4vw,46px)}
+.story-body .script{font-size:2.6rem;color:var(--gold2);line-height:1;text-shadow:0 0 18px rgba(194,24,43,.7)}
+.story-body h2{font-weight:500;font-size:1.5rem;margin:4px 0 16px;letter-spacing:.04em}
+.story-body p{color:#cfc5ba;margin-bottom:12px}
+.story-tag{display:inline-block;margin-bottom:12px;font-size:.7rem;letter-spacing:.35em;color:var(--red2)}
+
+/* =====================================================================
+   🎵 MUSIC
+   ===================================================================== */
+.m-cat{margin-bottom:20px}
+.row-wrap{position:relative}
+.row{
+  display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 4px 30px;
+  scrollbar-width:thin;scrollbar-color:var(--red) transparent;-webkit-overflow-scrolling:touch;
+}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-thumb{background:var(--red);border-radius:6px}
+.m-card{flex:0 0 clamp(170px,21vw,240px);scroll-snap-align:start;overflow:hidden;display:block;cursor:pointer}
+.m-poster{
+  position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:var(--poster);
+}
+.cat-international .m-poster{--poster:linear-gradient(160deg,#3a0710 0%,#14070a 55%,#2a0a0e 100%)}
+.cat-thai .m-poster{--poster:linear-gradient(160deg,#3b2a12 0%,#120b07 55%,#2c1b0c 100%)}
+.cat-chinese .m-poster{--poster:linear-gradient(160deg,#3d0c08 0%,#140806 55%,#33120a 100%)}
+.cat-japanese .m-poster{--poster:linear-gradient(160deg,#2c0a24 0%,#0f070d 55%,#260a19 100%)}
+.m-poster::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.08),transparent 45%),
+             repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 2px,transparent 2px 4px);
+}
+.m-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease),filter .4s;filter:brightness(.82)}
+.m-card:hover .m-poster img{transform:scale(1.06);filter:brightness(.6)}
+.m-poster img ~ .m-play{opacity:0;transform:scale(.8)}
+.m-card:hover .m-poster img ~ .m-play,.m-card:focus-visible .m-poster img ~ .m-play{opacity:1;transform:scale(1.05)}
+.m-poster img ~ .m-idx{text-shadow:0 1px 6px #000;color:#fff}
+.m-play{
+  position:relative;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;padding-left:4px;
+  border:1px solid rgba(232,199,125,.6);color:var(--gold2);background:rgba(0,0,0,.35);
+  box-shadow:0 0 20px rgba(194,24,43,.5);transition:transform .4s var(--ease),background .4s,opacity .4s;
+}
+.m-card:hover .m-play{transform:scale(1.12);background:var(--red2);color:#fff}
+.m-idx{position:absolute;top:10px;left:12px;font-family:'Cinzel',serif;font-size:.8rem;letter-spacing:.2em;color:rgba(255,255,255,.5)}
+.m-no{
+  position:absolute;left:0;right:0;bottom:0;padding:6px;text-align:center;font-size:.72rem;letter-spacing:.08em;
+  background:rgba(0,0,0,.7);color:#d9a5a5;border-top:1px solid rgba(194,24,43,.4);
+}
+.m-info{padding:12px 14px 16px}
+.m-info h4{font-weight:500;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-info p{font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-btn{
+  position:absolute;top:42%;z-index:5;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(0,0,0,.75);border:1px solid rgba(201,162,91,.4);color:var(--gold2);font-size:1.3rem;transition:.3s;
+}
+.row-btn:hover{background:var(--red2);color:#fff;box-shadow:0 0 20px var(--red2)}
+.row-btn.prev{left:-14px}.row-btn.next{right:-14px}
+@media (hover:none){.row-btn{display:none}}
+
+/* =====================================================================
+   🎮 HOBBY
+   ===================================================================== */
+.games{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.game{overflow:hidden;cursor:default}
+.game .slot{--ar:3/4;border-radius:0;border-left:0;border-right:0;border-top:0}
+.game-info{display:flex;align-items:center;gap:12px;padding:14px 16px 18px}
+.game-no{font-family:'Cinzel',serif;font-weight:700;font-size:1.5rem;color:var(--red2);text-shadow:0 0 12px rgba(194,24,43,.7)}
+.game-info h4{font-weight:500;font-size:1rem;line-height:1.35}
+.sport{position:relative;overflow:hidden;padding:12px}
+.sport .slot{--ar:16/8}
+.sport-label{
+  position:absolute;left:34px;bottom:30px;z-index:2;pointer-events:none;
+}
+.sport-label .script{font-size:clamp(2.4rem,6vw,4rem);color:var(--gold2);line-height:1;text-shadow:0 0 20px rgba(0,0,0,.9),0 0 30px rgba(194,24,43,.8)}
+.sport-label h4{font-weight:600;font-size:1.3rem;text-shadow:0 2px 10px #000}
+.bubble{
+  position:relative;max-width:780px;margin:46px auto 30px;padding:30px clamp(22px,4vw,40px) 26px;
+  background:linear-gradient(160deg,#170809,#0a0505);border:1px solid rgba(194,24,43,.55);border-radius:20px;
+  box-shadow:0 0 45px rgba(194,24,43,.22),0 20px 40px rgba(0,0,0,.6);text-align:center;
+}
+.bubble::before{
+  content:'';position:absolute;top:-12px;left:50%;width:22px;height:22px;transform:translateX(-50%) rotate(45deg);
+  background:#160809;border-left:1px solid rgba(194,24,43,.55);border-top:1px solid rgba(194,24,43,.55);
+}
+.bubble-tag{display:block;font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.4em;color:var(--muted);margin-bottom:10px}
+.bubble p{font-size:clamp(1.1rem,2.6vw,1.45rem);font-weight:500;color:#fff1df;text-shadow:0 0 14px rgba(194,24,43,.55)}
+.bubble cite{display:block;margin-top:12px;font-style:normal;font-size:.85rem;color:var(--gold)}
+
+/* =====================================================================
+   🕰️ MEMORY TIMELINE
+   ===================================================================== */
+.timeline{position:relative;max-width:1040px;margin:30px auto 40px;padding:10px 0}
+.tl-track,.tl-fill{position:absolute;left:50%;top:0;width:2px;transform:translateX(-50%)}
+.tl-track{bottom:0;background:rgba(255,255,255,.08)}
+.tl-fill{height:0;background:linear-gradient(180deg,var(--red2),#ff4a5c 60%,var(--gold2));box-shadow:0 0 12px var(--red2),0 0 26px rgba(194,24,43,.6);border-radius:2px}
+.tl-era{position:relative;z-index:2;text-align:center;margin:30px 0 50px}
+.tl-era-inner{display:inline-block;padding:12px 34px 14px;background:#080404;border:1px solid rgba(201,162,91,.4);border-radius:999px;box-shadow:0 0 34px rgba(194,24,43,.35)}
+.tl-era .script{font-size:1.9rem;color:var(--gold2);line-height:1;display:block}
+.tl-era h3{font-weight:600;font-size:1.5rem;letter-spacing:.06em}
+.tl-item{position:relative;width:50%;padding:0 46px 60px}
+.tl-item.right{margin-left:50%}
+.tl-dot{
+  position:absolute;top:26px;width:16px;height:16px;border-radius:50%;background:#1b0b0c;border:2px solid rgba(194,24,43,.6);z-index:2;
+  transition:background .5s,box-shadow .5s,transform .5s;
+}
+.tl-item.left .tl-dot{right:-8px}.tl-item.right .tl-dot{left:-8px}
+.tl-item.lit .tl-dot{background:var(--red2);border-color:#ff8a95;box-shadow:0 0 10px var(--red2),0 0 24px var(--red2),0 0 44px rgba(194,24,43,.7);transform:scale(1.15)}
+.tl-card{overflow:hidden}
+.tl-card .slot{--ar:16/10;border-radius:0;border-left:0;border-right:0;border-top:0}
+.tl-card .slot:last-child{border-bottom:0}
+.tl-body{padding:18px 20px 22px}
+.tl-year{display:inline-block;font-size:.75rem;letter-spacing:.2em;padding:2px 12px;border-radius:999px;background:rgba(194,24,43,.18);border:1px solid rgba(194,24,43,.5);color:#ffb3ba}
+.tl-body h4{margin:10px 0 6px;font-weight:500;font-size:1.15rem}
+.tl-body p{font-size:.92rem;color:#bdb3a8}
+.tl-item.left.reveal{transform:translate(-40px,30px)}
+.tl-item.right.reveal{transform:translate(40px,30px)}
+.tl-item.reveal.in{transform:none}
+
+/* =====================================================================
+   👥 FRIENDSHIP (masonry)
+   ===================================================================== */
+.masonry{column-count:3;column-gap:22px;margin:20px 0 40px}
+.fs-item{break-inside:avoid;margin-bottom:22px;padding:10px;display:block}
+.fs-item .slot{border-radius:8px}
+.cap{
+  width:100%;margin-top:10px;padding:8px 10px;text-align:center;font-size:.9rem;
+  background:transparent;border:0;border-bottom:1px solid rgba(201,162,91,.25);outline:none;transition:border-color .3s;
+}
+.cap:focus{border-color:var(--gold2)}
+.cap::placeholder{color:#6f665d}
+
+/* =====================================================================
+   🌹 MAID
+   ===================================================================== */
+.maid-stage{
+  display:grid;grid-template-columns:1fr 1.55fr 1fr;grid-template-rows:auto auto;gap:22px;margin:20px auto 50px;max-width:1080px;
+}
+.maid-item{padding:10px;display:flex;flex-direction:column}
+.maid-item .slot{--ar:4/5}
+.maid-item.center{grid-column:2;grid-row:1 / span 2;padding:14px;
+  border-color:rgba(201,162,91,.45);box-shadow:0 30px 60px rgba(0,0,0,.8),0 0 50px rgba(139,15,26,.5)}
+.maid-item.center .slot{flex:1;aspect-ratio:auto;min-height:420px}
+.maid-item.center .cap{font-size:1.1rem;color:var(--gold2)}
+.maid-crown{text-align:center;font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.45em;color:var(--gold);margin-bottom:10px}
+.m-l1{grid-column:1;grid-row:1}.m-l2{grid-column:1;grid-row:2}.m-r1{grid-column:3;grid-row:1}.m-r2{grid-column:3;grid-row:2}
+
+/* =====================================================================
+   🎞️ ENDING (เครดิตท้ายหนัง)
+   ===================================================================== */
+.ending{
+  position:relative;min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:100px 20px 60px;background:#000;overflow:hidden;margin-top:60px;
+}
+.ending::before{
+  content:'';position:absolute;left:50%;top:44%;width:min(760px,100vw);height:420px;transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side,rgba(139,15,26,.42),rgba(90,6,16,.14) 60%,transparent);filter:blur(30px);
+}
+.ending::after{content:'';position:absolute;left:0;right:0;top:0;height:140px;background:linear-gradient(var(--bg),#000)}
+.end-lines{position:relative;z-index:1}
+.end-line{
+  font-size:clamp(1.3rem,3.6vw,2.3rem);font-weight:400;line-height:1.8;color:#f3dcc0;
+  text-shadow:0 0 14px rgba(232,199,125,.55),0 0 36px rgba(194,24,43,.55);
+  opacity:0;transform:translateY(16px);filter:blur(6px);transition:all 1.6s var(--ease);transition-delay:var(--d,0s);
+}
+.ending.in .end-line{opacity:1;transform:none;filter:none}
+.end-rule{width:0;height:1px;margin:34px auto 18px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transition:width 1.6s var(--ease) 2s}
+.ending.in .end-rule{width:min(320px,70vw)}
+.the-end{font-family:'Cinzel',serif;font-size:.9rem;letter-spacing:.9em;padding-left:.9em;color:var(--gold2);opacity:0;transition:opacity 1.6s 2.6s}
+.ending.in .the-end{opacity:1}
+.end-credit{position:relative;z-index:1;margin-top:70px;font-size:.78rem;letter-spacing:.12em;color:#6f665d}
+.to-top{
+  position:relative;z-index:1;margin-top:24px;padding:9px 20px;border-radius:999px;font-size:.82rem;letter-spacing:.08em;
+  border:1px solid rgba(201,162,91,.4);color:var(--gold2);transition:.35s;
+}
+.to-top:hover{background:var(--red2);border-color:var(--red2);color:#fff;box-shadow:0 0 24px rgba(194,24,43,.7)}
+
+/* =====================================================================
+   🔍 LIGHTBOX + TOAST
+   ===================================================================== */
+#player{
+  position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:rgba(0,0,0,.9);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;
+}
+#player.open{opacity:1;visibility:visible}
+.pl-box{position:relative;width:min(960px,100%);transform:translateY(20px) scale(.97);transition:transform .45s var(--ease)}
+#player.open .pl-box{transform:none}
+.pl-screen{aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;border:1px solid rgba(194,24,43,.5);box-shadow:0 0 70px rgba(194,24,43,.45)}
+.pl-screen iframe{width:100%;height:100%;border:0;display:block}
+.pl-info{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:16px}
+.pl-now{font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.4em;color:var(--red2)}
+.pl-info h4{font-weight:500;font-size:1.25rem;line-height:1.4}
+.pl-info p{color:var(--muted);font-size:.9rem}
+.pl-open{padding:8px 16px;border-radius:999px;border:1px solid rgba(201,162,91,.45);color:var(--gold2);font-size:.85rem;transition:.3s}
+.pl-open:hover{background:var(--red2);border-color:var(--red2);color:#fff}
+.pl-close{position:absolute;top:-52px;right:0;width:44px;height:44px;border-radius:50%;font-size:1.6rem;border:1px solid rgba(255,255,255,.2)}
+.pl-close:hover{background:var(--red2)}
+#lightbox{
+  position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;
+  background:rgba(0,0,0,.92);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;
+}
+#lightbox.open{opacity:1;visibility:visible}
+#lightbox img{max-width:min(1100px,92vw);max-height:78vh;border-radius:10px;box-shadow:0 0 60px rgba(194,24,43,.45);transform:scale(.94);transition:transform .45s var(--ease)}
+#lightbox.open img{transform:none}
+#lbCap{color:var(--gold2);font-size:1.05rem;min-height:1.5em}
+.lb-close{position:absolute;top:18px;right:22px;width:46px;height:46px;border-radius:50%;font-size:1.6rem;border:1px solid rgba(255,255,255,.2)}
+.lb-close:hover{background:var(--red2)}
+.edit-bar{
+  position:fixed;left:16px;bottom:16px;z-index:140;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:10px 12px 10px 16px;border-radius:14px;background:rgba(20,8,9,.94);border:1px solid rgba(201,162,91,.5);
+  box-shadow:0 10px 30px rgba(0,0,0,.7),0 0 24px rgba(194,24,43,.35);font-size:.85rem;max-width:calc(100vw - 32px);
+}
+.edit-info{display:flex;flex-direction:column;line-height:1.35}
+.edit-info b{color:var(--gold2);font-weight:500}
+.edit-info span{color:var(--muted);font-size:.78rem}
+.edit-done{padding:8px 14px;border-radius:999px;background:var(--red2);color:#fff;font-weight:500;box-shadow:0 0 18px rgba(194,24,43,.6)}
+.edit-done:hover{background:#e0283c}
+#toast{
+  position:fixed;left:50%;bottom:28px;z-index:160;transform:translate(-50%,30px);opacity:0;pointer-events:none;
+  padding:10px 20px;border-radius:999px;background:#140809;border:1px solid rgba(194,24,43,.6);font-size:.88rem;
+  box-shadow:0 0 30px rgba(194,24,43,.35);transition:.4s var(--ease);max-width:90vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* =====================================================================
+   📱 RESPONSIVE
+   ===================================================================== */
+@media (max-width:980px){
+  .games{grid-template-columns:repeat(2,1fr)}
+  .masonry{column-count:2}
+}
+@media (max-width:860px){
+  .nav{grid-template-columns:1fr auto}
+  .burger{display:block}
+  .menu{
+    position:absolute;top:var(--nav-h);left:0;right:0;flex-direction:column;gap:0;padding:8px 0 16px;
+    background:rgba(4,3,3,.96);border-bottom:1px solid rgba(194,24,43,.3);
+    clip-path:inset(0 0 100% 0);transition:clip-path .45s var(--ease);
+  }
+  .nav.open .menu{clip-path:inset(0 0 0 0)}
+  .menu a{padding:14px 28px;font-size:1rem}
+  .menu a::after{left:28px;transform:none;bottom:8px}
+  .menu .sep{display:none}
+
+  .hero{grid-template-columns:1fr;text-align:center;padding:50px 0 30px;min-height:auto}
+  .tagline{margin-left:auto;margin-right:auto}
+  .hero-line{justify-content:center}
+  .tilt-wrap{order:-1;width:min(300px,72vw)}
+
+  .tl-track,.tl-fill{left:18px;transform:none}
+  .tl-era{text-align:left;padding-left:40px}
+  .tl-item,.tl-item.right{width:100%;margin-left:0;padding:0 0 44px 50px}
+  .tl-item.left .tl-dot,.tl-item.right .tl-dot{left:11px;right:auto}
+  .tl-item.left.reveal,.tl-item.right.reveal{transform:translate(30px,20px)}
+  .tl-item.reveal.in{transform:none}
+
+  .maid-stage{grid-template-columns:1fr 1fr;grid-template-rows:none}
+  .maid-item.center{grid-column:1 / -1;grid-row:auto}
+  .maid-item.center .slot{min-height:0;aspect-ratio:4/5;flex:none}
+  .m-l1,.m-l2,.m-r1,.m-r2{grid-column:auto;grid-row:auto}
+  .story{grid-template-columns:28px 1fr}
+}
+@media (max-width:520px){
+  .masonry{column-gap:12px}
+  .fs-item{padding:6px;margin-bottom:12px}
+  .games{gap:14px}
+  .game-info{padding:10px 12px 14px}
+  .section-title .script{font-size:2.1rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .fx-grain,.fx-flicker,.shine::after,.quote-text .ch,.nick,.page-head::before{animation:none!important}
+  .reveal{transition-duration:.01s}
+}
+</style>
+</head>
+
+<body class="locked">
+
+<!-- 🎬 ฉากเปิดเรื่อง -->
+<div id="intro" aria-hidden="true">
+  <div class="intro-name"><span id="introType"></span><span class="cursor"></span></div>
+  <div class="intro-nick" id="introNick"></div>
+  <button class="intro-skip" id="introSkip" type="button">SKIP ›</button>
+</div>
+
+<!-- 🎞️ เลเยอร์เอฟเฟกต์ -->
+<div class="fx fx-vignette"></div>
+<div class="fx fx-spot" id="spot"></div>
+<div class="fx fx-flicker"></div>
+<div class="fx fx-grain"></div>
+
+<!-- 🧭 เมนู -->
+<header class="nav" id="nav">
+  <a class="logo" data-go="home" href="#home">pungkai</a>
+  <nav class="menu" id="menu">
+    <a data-go="home" href="#home">Home</a><span class="sep">|</span>
+    <a data-go="music" href="#music">Music</a><span class="sep">|</span>
+    <a data-go="hobby" href="#hobby">Hobby</a><span class="sep">|</span>
+    <a data-go="memory" href="#memory">Memory</a><span class="sep">|</span>
+    <a data-go="friendship" href="#friendship">FriendShip</a><span class="sep">|</span>
+    <a data-go="maid" href="#maid">Maid</a>
+  </nav>
+  <button class="burger" id="burger" type="button" aria-label="เปิดเมนู"><span></span><span></span><span></span></button>
+</header>
+
+<main id="app">
+
+  <!-- ================= HOME ================= -->
+  <section class="page active" id="page-home">
+    <div class="parallax">
+      <div class="glow g1" data-speed="0.25"></div>
+      <div class="glow g2" data-speed="-0.15"></div>
+      <div class="glow g3" data-speed="0.35"></div>
+      <div class="glow g4" data-speed="-0.1"></div>
+    </div>
+
+    <div class="hero">
+      <div class="hero-text reveal">
+        <div class="script hero-script">Home</div>
+        <div class="eyebrow"><i></i>NOW SHOWING</div>
+        <h1 class="poster-title" id="heroName"></h1>
+        <div class="nick" id="heroNick"></div>
+        <p class="tagline" id="heroTag"></p>
+        <div class="hero-line">A PUNGKAI PICTURE</div>
+      </div>
+      <div class="tilt-wrap reveal">
+        <div class="tilt" id="tilt">
+          <div class="slot" data-key="profile" data-label="ใส่รูปตัวเอง" id="profileSlot"></div>
+          <div class="shine"></div>
+        </div>
+        <div class="frame-label">STARRING</div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="quote-box reveal">
+        <div class="quote-mark">“</div>
+        <p class="quote-text" id="quoteText"></p>
+        <span class="quote-author" id="quoteAuthor"></span>
+      </div>
+
+      <div class="story card reveal">
+        <div class="film-strip"></div>
+        <div class="story-body">
+          <span class="story-tag">CHAPTER ONE</span>
+          <div class="script">My Story</div>
+          <h2>ประวัติชีวิต</h2>
+          <div id="historyText"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MUSIC ================= -->
+  <section class="page" id="page-music">
+    <div class="page-head">
+      <h2 class="script page-title">Music</h2>
+      <p class="page-sub">PLAYLIST</p>
+    </div>
+    <div class="container" id="musicWrap"></div>
+  </section>
+
+  <!-- ================= HOBBY ================= -->
+  <section class="page" id="page-hobby">
+    <div class="page-head">
+      <h2 class="script page-title">Hobby</h2>
+      <p class="page-sub">งานอดิเรก</p>
+    </div>
+    <div class="container">
+      <div class="section-title reveal"><span class="script">Games</span><h3>เกมที่ชอบ</h3></div>
+      <div class="games" id="games"></div>
+
+      <div class="section-title reveal"><span class="script">Sport</span><h3>กีฬา</h3></div>
+      <div class="sport card reveal">
+        <div class="slot" data-key="badminton" data-label="ใส่รูปแบดมินตัน" data-lightbox id="badmintonSlot"></div>
+        <div class="sport-label"><div class="script">Badminton</div><h4>แบดมินตัน</h4></div>
+      </div>
+      <div class="bubble reveal">
+        <span class="bubble-tag">SCENE 02 · TAKE 1</span>
+        <p id="sportQuote"></p>
+        <cite>— pungkai</cite>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MEMORY ================= -->
+  <section class="page" id="page-memory">
+    <div class="page-head">
+      <h2 class="script page-title">Memory</h2>
+      <p class="page-sub">ความทรงจำ</p>
+    </div>
+    <div class="container">
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </section>
+
+  <!-- ================= FRIENDSHIP ================= -->
+  <section class="page" id="page-friendship">
+    <div class="page-head">
+      <h2 class="script page-title">FriendShip</h2>
+      <p class="page-sub">เพื่อน</p>
+    </div>
+    <div class="container">
+      <div class="masonry" id="masonry"></div>
+    </div>
+  </section>
+
+  <!-- ================= MAID ================= -->
+  <section class="page" id="page-maid">
+    <div class="page-head">
+      <h2 class="script page-title">Maid</h2>
+      <p class="page-sub">THE CAST</p>
+    </div>
+    <div class="container">
+      <div class="maid-stage" id="maidStage"></div>
+    </div>
+  </section>
+</main>
+
+<!-- 🎞️ ฉากจบ (แสดงท้ายทุกหน้า) -->
+<footer class="ending" id="ending">
+  <div class="end-lines">
+    <p class="end-line" style="--d:.2s">ขอบคุณที่เดินทางมาด้วยกัน</p>
+    <p class="end-line" style="--d:1.2s">ขอให้ทุกท่านเดินทางโดยสวัสดิภาพ</p>
+    <div class="end-rule"></div>
+    <div class="the-end">THE END</div>
+  </div>
+  <p class="end-credit">Created by Poravit Samakkeekoasakun (pungkai)</p>
+  <button class="to-top" id="toTop" type="button">↑ กลับขึ้นด้านบน</button>
+</footer>
+
+<!-- 🔍 Lightbox -->
+<div id="lightbox" role="dialog" aria-modal="true">
+  <button class="lb-close" id="lbClose" type="button" aria-label="ปิด">×</button>
+  <img id="lbImg" alt="">
+  <div id="lbCap"></div>
+</div>
+<!-- 🎵 เครื่องเล่นเพลง -->
+<div id="player" role="dialog" aria-modal="true" aria-label="เครื่องเล่นเพลง">
+  <div class="pl-box">
+    <button class="pl-close" id="plClose" type="button" aria-label="ปิด">×</button>
+    <div class="pl-screen" id="plFrame"></div>
+    <div class="pl-info">
+      <div><span class="pl-now">NOW PLAYING</span><h4 id="plTitle"></h4><p id="plArtist"></p></div>
+      <a class="pl-open" id="plOpen" href="#" target="_blank" rel="noopener noreferrer">เปิดใน YouTube ↗</a>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<input type="file" id="filePicker" accept="image/*" hidden>
+
+<script>
+/* =====================================================================
+   🧠 MAIN SCRIPT (ไม่ต้องแก้ส่วนนี้ — แก้ข้อมูลทั้งหมดที่ไฟล์ config.js)
+   ===================================================================== */
+(() => {
+  if (typeof CONFIG === 'undefined' || typeof MUSIC === 'undefined') return;
+  const $  = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const isHttp = u => /^https?:\/\//i.test(String(u || '').trim());
+  // รูปใช้ได้ทั้งลิงก์ https:// และไฟล์ในโฟลเดอร์ เช่น images/me.jpg
+  const isImg = u => {
+    u = String(u || '').trim();
+    if (!u) return false;
+    if (isHttp(u)) return true;
+    return !/^[a-z][a-z0-9+.-]*:/i.test(u) && !u.startsWith('//');
+  };
+  const EDIT = CONFIG.editMode === true;
+  if (!EDIT) document.body.classList.add('view-mode');
+
+  // ---- เก็บข้อมูลในเบราว์เซอร์ (ถ้าใช้ไม่ได้จะข้ามไปเฉย ๆ) ----
+  const store = {
+    get(k){ try { return localStorage.getItem('pk_' + k); } catch(e){ return null; } },
+    set(k, v){ try { localStorage.setItem('pk_' + k, v); return true; } catch(e){ return false; } }
+  };
+
+  // ---- รูปที่ล็อกแล้ว (มาจากไฟล์ photos.js) ----
+  const PH = (window.PHOTOS && typeof window.PHOTOS === 'object') ? window.PHOTOS : {};
+  const PH_IMG = PH.images || {};
+  const PH_CAP = PH.captions || {};
+
+  // ---- ที่เก็บรูปตอนใส่รูป (IndexedDB เก็บรูปได้เยอะกว่า localStorage) ----
+  const imgCache = {};
+  const idb = (() => {
+    let dbp = null;
+    const open = () => dbp || (dbp = new Promise((res, rej) => {
+      try {
+        const r = indexedDB.open('pungkai-photos', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('img');
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      } catch(e){ rej(e); }
+    }));
+    const tx = (mode, fn) => open().then(db => new Promise((res, rej) => {
+      const t = db.transaction('img', mode); const st = t.objectStore('img');
+      const out = fn(st); t.oncomplete = () => res(out && out.result); t.onerror = () => rej(t.error);
+    }));
+    return {
+      all: () => open().then(db => new Promise(res => {
+        const out = {}; const c = db.transaction('img').objectStore('img').openCursor();
+        c.onsuccess = () => { const cur = c.result; if (cur){ out[cur.key] = cur.value; cur.continue(); } else res(out); };
+        c.onerror = () => res(out);
+      })).catch(() => ({})),
+      set: (k, v) => tx('readwrite', st => st.put(v, k)).then(() => true).catch(() => false),
+      del: (k) => tx('readwrite', st => st.delete(k)).catch(() => {})
+    };
+  })();
+
+  // ---- Toast ----
+  let toastTimer;
+  function toast(msg){
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  const ICON_CAM = '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg>';
+
+  /* ---------------- ช่องรูป (Image slot) ---------------- */
+  function renderSlot(el){
+    if (!el.querySelector('.slot-ph')){
+      el.insertAdjacentHTML('beforeend',
+        `<div class="slot-ph">${ICON_CAM}<span>${esc(el.dataset.label || 'ใส่รูป')}</span><small>${EDIT ? 'คลิกเพื่อเลือกรูป' : 'ยังไม่ได้ใส่รูป'}</small></div>
+         <button class="slot-btn" type="button">เปลี่ยนรูป</button>`);
+    }
+    const key = el.dataset.key;
+    const saved = EDIT ? imgCache[key] : null;
+    const locked = PH_IMG[key] || '';
+    const cfg = isImg(el.dataset.src) ? el.dataset.src.trim() : '';
+    const src = saved || locked || cfg;
+    el._src = src;
+    if (src){
+      el.style.backgroundImage = `url("${src.replace(/"/g, '%22')}")`;
+      el.classList.add('has-img');
+      if (el.hasAttribute('data-fit')){
+        const im = new Image();
+        im.onload = () => { if (im.naturalWidth) el.style.setProperty('--ar', im.naturalWidth + '/' + im.naturalHeight); };
+        im.src = src;
+      }
+    } else {
+      el.style.backgroundImage = '';
+      el.classList.remove('has-img');
+    }
+  }
+
+  // ย่อรูปก่อนเก็บ เพื่อไม่ให้หนักเกินไป
+  function resizeImage(file, max = 1400, q = 0.85){
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const s = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        res(c.toDataURL('image/jpeg', q));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(); };
+      img.src = url;
+    });
+  }
+
+  const picker = $('#filePicker');
+  let pickTarget = null;
+  function pick(slot){ pickTarget = slot; picker.value = ''; picker.click(); }
+  picker.addEventListener('change', async () => {
+    const f = picker.files && picker.files[0];
+    if (!f || !pickTarget) return;
+    try {
+      const data = await resizeImage(f, 1000, 0.8);
+      const slot = pickTarget;
+      slot._src = data;
+      slot.style.backgroundImage = `url("${data}")`;
+      slot.classList.add('has-img');
+      imgCache[slot.dataset.key] = data;
+      const ok = await idb.set(slot.dataset.key, data);
+      toast(ok ? 'ใส่รูปแล้ว ✓ (ใส่ครบแล้วกดปุ่ม "เสร็จแล้ว" มุมล่างซ้าย)' : 'ใส่รูปแล้ว แต่เบราว์เซอร์นี้จำรูปไม่ได้ — อย่าเพิ่งปิดหน้าเว็บ กด "เสร็จแล้ว" ก่อนนะ');
+      updateCount();
+    } catch(e){ toast('เปิดรูปนี้ไม่ได้ ลองไฟล์อื่นนะ'); }
+  });
+
+  // คลิกช่องรูป: ยังไม่มีรูป → เลือกรูป / มีรูปแล้ว + data-lightbox → ขยาย
+  document.addEventListener('click', e => {
+    const slot = e.target.closest('.slot');
+    if (!slot) return;
+    e.preventDefault();
+    if (!EDIT){ if (slot.classList.contains('has-img') && slot.hasAttribute('data-lightbox')) openLightbox(slot); return; }
+    const changeBtn = e.target.closest('.slot-btn');
+    if (changeBtn || !slot.classList.contains('has-img') || !slot.hasAttribute('data-lightbox')) { pick(slot); return; }
+    openLightbox(slot);
+  });
+
+  /* ---------------- Lightbox ---------------- */
+  const lb = $('#lightbox');
+  function openLightbox(slot){
+    $('#lbImg').src = slot._src;
+    const holder = slot.closest('.fs-item, .maid-item, .tl-card, .sport');
+    let cap = '';
+    if (holder){
+      const inp = holder.querySelector('.cap'); const h = holder.querySelector('h4');
+      cap = inp ? inp.value : (h ? h.textContent : '');
+    }
+    $('#lbCap').textContent = cap;
+    lb.classList.add('open');
+  }
+  const closeLb = () => lb.classList.remove('open');
+  $('#lbClose').addEventListener('click', closeLb);
+  lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+
+  /* ---------------- HOME ---------------- */
+  function renderHome(){
+    const words = CONFIG.fullName.trim().split(/\s+/);
+    $('#heroName').innerHTML = words.map(w => `<span>${esc(w)}</span>`).join('');
+    $('#heroNick').textContent = CONFIG.nickname;
+    $('#heroTag').textContent = CONFIG.tagline || '';
+    $('#heroTag').hidden = !CONFIG.tagline;
+    $('#profileSlot').dataset.src = CONFIG.profileImage || '';
+    $('#quoteAuthor').textContent = CONFIG.quoteAuthor || '';
+    $('#historyText').innerHTML = (CONFIG.history || []).map(p => `<p>${esc(p)}</p>`).join('');
+    glowText($('#quoteText'), CONFIG.quote);
+  }
+
+  // แยกตัวอักษรให้เรืองแสงเต้นทีละตัว (รองรับสระ/วรรณยุกต์ไทย)
+  function glowText(el, text){
+    el.textContent = '';
+    if (!(window.Intl && Intl.Segmenter)){
+      const s = document.createElement('span'); s.className = 'ch'; s.textContent = text; el.appendChild(s); return;
+    }
+    const parts = [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(text)].map(x => x.segment);
+    parts.forEach((ch, i) => {
+      const s = document.createElement('span');
+      s.className = 'ch'; s.textContent = ch;
+      s.style.animationDelay = (i * 0.09) + 's';
+      el.appendChild(s);
+    });
+  }
+
+  // กรอบรูปเอียง 3D ตามเมาส์
+  function setupTilt(){
+    const tilt = $('#tilt'); const wrap = tilt.parentElement;
+    if (matchMedia('(hover:none)').matches) return;
+    wrap.addEventListener('mousemove', e => {
+      const r = tilt.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - .5;
+      const y = (e.clientY - r.top) / r.height - .5;
+      tilt.style.transform = `rotateY(${x * 18}deg) rotateX(${-y * 18}deg)`;
+      tilt.style.setProperty('--gx', ((x + .5) * 100) + '%');
+      tilt.style.setProperty('--gy', ((y + .5) * 100) + '%');
+    });
+    wrap.addEventListener('mouseleave', () => { tilt.style.transform = ''; });
+  }
+
+  /* ---------------- MUSIC PLAYER (เล่นเพลงในเว็บ) ---------------- */
+  // ดึงรหัสวิดีโอจากลิงก์ YouTube (watch?v= / youtu.be / shorts / embed)
+  function ytId(url){
+    try {
+      const u = new URL(String(url).trim());
+      if (u.hostname.includes('youtu.be')) return u.pathname.slice(1).split('/')[0];
+      if (u.searchParams.get('v')) return u.searchParams.get('v');
+      const m = u.pathname.match(/\/(?:shorts|embed|live)\/([\w-]{6,})/);
+      return m ? m[1] : '';
+    } catch(e){ return ''; }
+  }
+  function ytStart(url){
+    try { const t = new URL(url).searchParams.get('t') || ''; return parseInt(t, 10) || 0; } catch(e){ return 0; }
+  }
+  const player = $('#player');
+  function openPlayer(song){
+    const id = ytId(song.url);
+    // เปิดไฟล์จากเครื่อง (file://) YouTube ไม่ยอมให้เล่นในหน้าเว็บ → เปิด YouTube ในแท็บใหม่แทน
+    if (!id || location.protocol === 'file:'){ window.open(song.url, '_blank', 'noopener'); return; }
+    const start = ytStart(song.url);
+    $('#plFrame').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1${start ? '&start=' + start : ''}"
+      title="${esc(song.title)}" referrerpolicy="strict-origin-when-cross-origin"
+      allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    $('#plTitle').textContent = song.title;
+    $('#plArtist').textContent = song.artist;
+    $('#plOpen').href = song.url;
+    player.classList.add('open');
+  }
+  function closePlayer(){
+    player.classList.remove('open');
+    setTimeout(() => { if (!player.classList.contains('open')) $('#plFrame').innerHTML = ''; }, 350); // หยุดเพลง
+  }
+  $('#plClose').addEventListener('click', closePlayer);
+  player.addEventListener('click', e => { if (e.target === player) closePlayer(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && player.classList.contains('open')) closePlayer(); });
+
+  /* ---------------- MUSIC ---------------- */
+  function renderMusic(){
+    const cats = [
+      ['international', 'International', 'เพลงสากล'],
+      ['thai', 'Thai', 'เพลงไทย'],
+      ['chinese', 'Chinese', 'เพลงจีน'],
+      ['japanese', 'Japanese', 'เพลงญี่ปุ่น']
+    ];
+    $('#musicWrap').innerHTML = cats.map(([key, en, th]) => {
+      const songs = MUSIC[key] || [];
+      const cards = songs.map((s, i) => {
+        const ok = isHttp(s.url);
+        const attrs = ok ? `data-play="${esc(key)}:${i}" tabindex="0" role="button" aria-label="เล่นเพลง ${esc(s.title)}"` : `data-nolink tabindex="0" role="button"`;
+        const tag = 'div';
+        const thumb = isImg(s.thumb) ? `<img src="${esc(s.thumb.trim())}" alt="" loading="lazy">` : '';
+        return `<${tag} class="m-card card" ${attrs}>
+            <div class="m-poster">${thumb}<span class="m-idx">${String(i + 1).padStart(2, '0')}</span>
+              <span class="m-play">▶</span>${ok ? '' : '<span class="m-no">ยังไม่ใส่ลิงก์</span>'}</div>
+            <div class="m-info"><h4>${esc(s.title)}</h4><p>${esc(s.artist)}</p></div>
+          </${tag}>`;
+      }).join('');
+      return `<div class="m-cat cat-${key}">
+          <div class="section-title reveal"><span class="script">${en}</span><h3>${th}</h3></div>
+          <div class="row-wrap reveal">
+            <button class="row-btn prev" type="button" aria-label="เลื่อนซ้าย">‹</button>
+            <div class="row">${cards}</div>
+            <button class="row-btn next" type="button" aria-label="เลื่อนขวา">›</button>
+          </div></div>`;
+    }).join('');
+
+    $$('#musicWrap .row-wrap').forEach(w => {
+      const row = $('.row', w);
+      $('.prev', w).addEventListener('click', () => row.scrollBy({ left: -row.clientWidth * .8, behavior: 'smooth' }));
+      $('.next', w).addEventListener('click', () => row.scrollBy({ left:  row.clientWidth * .8, behavior: 'smooth' }));
+    });
+    $$('#musicWrap [data-play]').forEach(c => {
+      const [k, i] = c.dataset.play.split(':');
+      const open = () => openPlayer(MUSIC[k][+i]);
+      c.addEventListener('click', open);
+      c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    });
+    $$('#musicWrap [data-nolink]').forEach(c => {
+      const say = () => toast('เพลงนี้ยังไม่ใส่ลิงก์ — เติม url ได้ที่ไฟล์ config.js');
+      c.addEventListener('click', say);
+      c.addEventListener('keydown', e => { if (e.key === 'Enter') say(); });
+    });
+  }
+
+  /* ---------------- HOBBY ---------------- */
+  function renderHobby(){
+    $('#games').innerHTML = CONFIG.games.map((g, i) => `
+      <article class="game card reveal" style="transition-delay:${i * .08}s">
+        <div class="slot" data-key="game${i}" data-src="${esc(g.image)}" data-label="ใส่รูปปกเกม"></div>
+        <div class="game-info"><span class="game-no">${i + 1}</span><h4>${esc(g.name)}</h4></div>
+      </article>`).join('');
+    $('#badmintonSlot').dataset.src = CONFIG.badmintonImage || '';
+    $('#sportQuote').textContent = CONFIG.sportQuote;
+  }
+
+  /* ---------------- MEMORY ---------------- */
+  function renderTimeline(){
+    let html = '<div class="tl-track"></div><div class="tl-fill" id="tlFill"></div>';
+    let n = 0;
+    const eras = [
+      ['ม.ต้น', 'Junior High', CONFIG.memory.junior, 'memj'],
+      ['ม.ปลาย', 'Senior High', CONFIG.memory.senior, 'mems']
+    ];
+    eras.forEach(([th, en, items, kp]) => {
+      html += `<div class="tl-era reveal"><div class="tl-era-inner"><span class="script">${en}</span><h3>${th}</h3></div></div>`;
+      (items || []).forEach((m, i) => {
+        html += `<div class="tl-item ${n++ % 2 ? 'right' : 'left'} reveal">
+            <span class="tl-dot"></span>
+            <article class="card tl-card">
+              <div class="slot" data-key="${kp}${i}" data-src="${esc(m.image)}" data-label="ใส่รูปความทรงจำ" data-lightbox${m.pos ? ` style="background-position:${esc(m.pos)}"` : ''}></div>
+              ${(m.year || m.title || m.detail) ? `<div class="tl-body">${m.year ? `<span class="tl-year">${esc(m.year)}</span>` : ''}${m.title ? `<h4>${esc(m.title)}</h4>` : ''}${m.detail ? `<p>${esc(m.detail)}</p>` : ''}</div>` : ''}
+            </article></div>`;
+      });
+    });
+    $('#timeline').innerHTML = html;
+  }
+  function updateTimeline(){
+    if (!$('#page-memory').classList.contains('active')) return;
+    const tl = $('#timeline'); const r = tl.getBoundingClientRect(); const vh = innerHeight;
+    const p = Math.min(1, Math.max(0, (vh * .65 - r.top) / r.height));
+    $('#tlFill').style.height = (p * 100) + '%';
+    $$('.tl-item', tl).forEach(it => {
+      it.classList.toggle('lit', $('.tl-dot', it).getBoundingClientRect().top < vh * .65);
+    });
+  }
+
+  /* ---------------- FRIENDSHIP ---------------- */
+  const RATIOS = ['3/4', '1/1', '4/5', '3/2', '2/3', '1/1', '4/3', '3/4', '5/4', '2/3'];
+  function renderFriends(){
+    $('#masonry').innerHTML = CONFIG.friends.map((f, i) => `
+      <figure class="fs-item card reveal">
+        <div class="slot" style="--ar:${RATIOS[i % RATIOS.length]}" data-key="friend${i}" data-src="${esc(f.image)}" data-label="ใส่รูปเพื่อน" data-lightbox data-fit></div>
+        <input class="cap" data-key="cap_friend${i}" placeholder="ใส่ชื่อ / แคปชัน" value="${esc(f.caption)}">
+      </figure>`).join('');
+  }
+
+  /* ---------------- MAID ---------------- */
+  function renderMaids(){
+    const pos = ['center', 'm-l1', 'm-l2', 'm-r1', 'm-r2'];
+    $('#maidStage').innerHTML = CONFIG.maids.slice(0, 5).map((m, i) => `
+      <figure class="maid-item card reveal ${pos[i]}">
+        ${i === 0 ? '<div class="maid-crown">✦ LEADING ROLE ✦</div>' : ''}
+        <div class="slot" data-key="maid${i}" data-src="${esc(m.image)}" data-label="ใส่รูป" data-lightbox></div>
+        <input class="cap" data-key="cap_maid${i}" placeholder="ใส่ชื่อ" value="${esc(m.name)}">
+      </figure>`).join('');
+  }
+
+  // บันทึกชื่อ/แคปชันที่พิมพ์บนเว็บ
+  function setupCaptions(){
+    $$('.cap').forEach(inp => {
+      const k = inp.dataset.key;
+      if (PH_CAP[k] !== undefined) inp.value = PH_CAP[k];
+      if (!EDIT){ inp.readOnly = true; inp.tabIndex = -1; inp.placeholder = ''; inp.hidden = !inp.value.trim(); return; }
+      const saved = store.get(k);
+      if (saved !== null) inp.value = saved;
+      inp.addEventListener('input', () => store.set(inp.dataset.key, inp.value));
+    });
+  }
+
+  /* ---------------- แถบโหมดใส่รูป + ปุ่ม "เสร็จแล้ว" ---------------- */
+  function updateCount(){
+    const el = $('#editCount'); if (!el) return;
+    const all = $$('.slot'); const filled = all.filter(s => s.classList.contains('has-img')).length;
+    el.textContent = `ใส่รูปแล้ว ${filled}/${all.length} ช่อง`;
+  }
+  function setupEditBar(){
+    if (!EDIT) return;
+    document.body.insertAdjacentHTML('beforeend', `
+      <div class="edit-bar" id="editBar">
+        <div class="edit-info"><b>โหมดใส่รูป</b><span id="editCount"></span></div>
+        <button type="button" class="edit-done" id="editDone">🔒 เสร็จแล้ว — บันทึกไฟล์รูป</button>
+      </div>`);
+    updateCount();
+    $('#editDone').addEventListener('click', exportPhotos);
+  }
+  function exportPhotos(){
+    const images = {}; const captions = {};
+    $$('.slot').forEach(s => { const k = s.dataset.key; const v = imgCache[k] || PH_IMG[k]; if (v) images[k] = v; });
+    $$('.cap').forEach(i => { captions[i.dataset.key] = i.value; });
+    const n = Object.keys(images).length;
+    if (!n){ toast('ยังไม่ได้ใส่รูปเลยนะ'); return; }
+    const text = '/* ไฟล์รูปของเว็บ pungkai — ส่งไฟล์นี้ให้ Claude เพื่อล็อกรูป (ห้ามแก้ไฟล์นี้) */\n'
+      + 'window.PHOTOS = ' + JSON.stringify({ images, captions }) + ';\n';
+    const blob = new Blob([text], { type: 'text/javascript' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'photos.js';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast(`บันทึก photos.js แล้ว (${n} รูป) — ส่งไฟล์นี้ให้ Claude ได้เลย`);
+  }
+
+  /* ---------------- ROUTER (เปลี่ยนหน้า) ---------------- */
+  const PAGES = ['home', 'music', 'hobby', 'memory', 'friendship', 'maid'];
+  const nav = $('#nav');
+  let switching = false;
+  function setActiveMenu(name){
+    $$('.menu a').forEach(a => a.classList.toggle('active', a.dataset.go === name));
+  }
+  function go(name){
+    if (!PAGES.includes(name)) name = 'home';
+    nav.classList.remove('open');
+    const cur = $('.page.active');
+    const next = $('#page-' + name);
+    setActiveMenu(name);
+    try { history.replaceState(null, '', '#' + name); } catch(e){}
+    if (cur === next){ window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (switching) return;
+    switching = true;
+    cur.classList.add('leaving');
+    setTimeout(() => {
+      cur.classList.remove('active', 'leaving');
+      next.classList.add('active', 'entering');
+      window.scrollTo(0, 0);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        next.classList.remove('entering');
+        switching = false;
+        onScroll();
+      }));
+    }, 380);
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-go]');
+    if (!a) return;
+    e.preventDefault();
+    go(a.dataset.go);
+  });
+  $('#burger').addEventListener('click', () => nav.classList.toggle('open'));
+
+  // ปุ่มกลับขึ้นด้านบน → เลื่อนขึ้นนุ่ม ๆ แล้วกลับหน้า Home
+  $('#toTop').addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!$('#page-home').classList.contains('active')) {
+      const wait = () => (window.scrollY < 40) ? go('home') : setTimeout(wait, 60);
+      setTimeout(wait, 80);
+      setTimeout(() => go('home'), 1500); // กันไว้ ถ้าเลื่อนไม่สุด
+    }
+  });
+
+  /* ---------------- SCROLL: reveal / parallax / timeline ---------------- */
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, { threshold: .15, rootMargin: '0px 0px -8% 0px' });
+
+  const endIo = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) en.target.classList.add('in'); });
+  }, { threshold: .35 });
+
+  let ticking = false;
+  function onScroll(){
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const y = window.scrollY;
+      if ($('#page-home').classList.contains('active')){
+        $$('#page-home [data-speed]').forEach(el => {
+          el.style.transform = `translate3d(0, ${y * parseFloat(el.dataset.speed)}px, 0)`;
+        });
+      }
+      updateTimeline();
+      ticking = false;
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+
+  /* ---------------- Spotlight ตามเมาส์ ---------------- */
+  const spot = $('#spot');
+  window.addEventListener('mousemove', e => {
+    spot.style.setProperty('--mx', e.clientX + 'px');
+    spot.style.setProperty('--my', e.clientY + 'px');
+  }, { passive: true });
+
+  /* ---------------- INTRO ---------------- */
+  function runIntro(){
+    const intro = $('#intro');
+    let ended = false, timer;
+    const end = () => {
+      if (ended) return; ended = true; clearTimeout(timer);
+      intro.classList.add('done');
+      document.body.classList.remove('locked');
+      setTimeout(() => intro.remove(), 1300);
+    };
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!CONFIG.showIntro || reduce){ intro.remove(); document.body.classList.remove('locked'); return; }
+
+    $('#introNick').textContent = CONFIG.nickname;
+    const name = CONFIG.fullName; const out = $('#introType'); let i = 0;
+    const tick = () => {
+      out.textContent = name.slice(0, ++i);
+      if (i < name.length) timer = setTimeout(tick, 65 + Math.random() * 70);
+      else timer = setTimeout(() => {
+        $('#introNick').classList.add('show');
+        timer = setTimeout(end, 2000);
+      }, 550);
+    };
+    timer = setTimeout(tick, 800);
+    $('#introSkip').addEventListener('click', end);
+    intro.addEventListener('click', end);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'Enter') end(); }, { once: true });
+  }
+
+  /* ---------------- START ---------------- */
+  (async () => {
+  if (EDIT) Object.assign(imgCache, await idb.all());
+  renderHome();
+  renderMusic();
+  renderHobby();
+  renderTimeline();
+  renderFriends();
+  renderMaids();
+  $$('.slot').forEach(renderSlot);
+  setupCaptions();
+  setupEditBar();
+  setupTilt();
+  $$('.reveal').forEach(el => io.observe(el));
+  endIo.observe($('#ending'));
+
+  const start = (location.hash || '#home').slice(1);
+  if (PAGES.includes(start) && start !== 'home'){
+    $('#page-home').classList.remove('active');
+    $('#page-' + start).classList.add('active');
+  }
+  setActiveMenu(PAGES.includes(start) ? start : 'home');
+  runIntro();
+  onScroll();
+  })();
+})();
+</script>
+</body>
+</html>
