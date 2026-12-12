@@ -91,9 +91,11 @@ img{max-width:100%;display:block}
 #intro{
   position:fixed;inset:0;z-index:200;background:#000;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
-  text-align:center;padding:24px;transition:opacity 1.2s var(--ease),visibility 1.2s;
+  text-align:center;padding:24px;
+  animation:introOut 1s var(--ease) 5.4s forwards; /* ฉากเปิดจบเองด้วย CSS ไม่ต้องรอ JS */
 }
-#intro.done{opacity:0;visibility:hidden}
+#intro.done{animation:introOut .8s var(--ease) forwards}
+@keyframes introOut{to{opacity:0;visibility:hidden;pointer-events:none}}
 #intro::before{
   content:'';position:absolute;left:50%;top:50%;width:70vmin;height:40vmin;transform:translate(-50%,-50%);
   background:radial-gradient(closest-side,rgba(139,15,26,.35),transparent);filter:blur(30px);
@@ -105,14 +107,16 @@ img{max-width:100%;display:block}
   font-size:clamp(1.3rem,4.2vw,3.2rem);letter-spacing:.08em;color:#f4ece0;
   text-shadow:0 0 24px rgba(194,24,43,.55);min-height:1.4em;
 }
+.type-text{display:inline-block;white-space:nowrap;clip-path:inset(0 100% 0 0);animation:typing 2.4s steps(var(--steps,24),end) .8s forwards}
+@keyframes typing{to{clip-path:inset(0 0 0 0)}}
 .cursor{display:inline-block;width:.08em;height:1em;margin-left:.08em;vertical-align:-.12em;background:var(--gold2);animation:blink .8s steps(1) infinite;box-shadow:0 0 12px var(--gold2)}
 @keyframes blink{50%{opacity:0}}
 .intro-nick{
   position:relative;font-family:'Great Vibes',cursive;font-size:clamp(2rem,6vw,3.6rem);color:var(--gold2);
-  opacity:0;transform:translateY(10px);filter:blur(6px);
-  transition:all 1.4s var(--ease);text-shadow:0 0 18px rgba(232,199,125,.6),0 0 40px rgba(194,24,43,.5);
+  opacity:0;transform:translateY(10px);filter:blur(6px);animation:nickIn 1.4s var(--ease) 3.6s forwards;
+  text-shadow:0 0 18px rgba(232,199,125,.6),0 0 40px rgba(194,24,43,.5);
 }
-.intro-nick.show{opacity:1;transform:none;filter:none}
+@keyframes nickIn{to{opacity:1;transform:none;filter:none}}
 .intro-skip{position:absolute;right:24px;bottom:24px;font-size:.8rem;letter-spacing:.2em;color:var(--muted);padding:8px 14px;border:1px solid rgba(255,255,255,.12);border-radius:999px;transition:.3s}
 .intro-skip:hover{color:var(--gold2);border-color:var(--gold)}
 
@@ -149,7 +153,8 @@ img{max-width:100%;display:block}
    📄 PAGES + TRANSITION
    ===================================================================== */
 .page{display:none;position:relative;transition:opacity .45s var(--ease),transform .45s var(--ease)}
-.page.active{display:block}
+.page.active{display:block;animation:pageIn .5s var(--ease)}
+@keyframes pageIn{from{opacity:0;transform:translateY(26px)}}
 .page.entering{opacity:0;transform:translateY(26px)}
 .page.leaving{opacity:0;transform:translateY(-18px)}
 
@@ -566,12 +571,12 @@ img{max-width:100%;display:block}
 </style>
 </head>
 
-<body class="locked">
+<body>
 
 <!-- 🎬 ฉากเปิดเรื่อง -->
 <div id="intro" aria-hidden="true">
-  <div class="intro-name"><span id="introType"></span><span class="cursor"></span></div>
-  <div class="intro-nick" id="introNick"></div>
+  <div class="intro-name"><span class="type-text" id="introType">Poravit Samakkeekoasakun</span><span class="cursor"></span></div>
+  <div class="intro-nick" id="introNick">pungkai</div>
   <button class="intro-skip" id="introSkip" type="button">SKIP ›</button>
 </div>
 
@@ -1139,9 +1144,8 @@ img{max-width:100%;display:block}
   /* ---------------- ROUTER (เปลี่ยนหน้า) ---------------- */
   const PAGES = ['home', 'music', 'hobby', 'memory', 'friendship', 'maid'];
   const nav = $('#nav');
-  let switching = false;
   function setActiveMenu(name){
-    $('.menu [data-go]').forEach(a => a.classList.toggle('active', a.dataset.go === name));
+    $$('.menu [data-go]').forEach(a => a.classList.toggle('active', a.dataset.go === name));
   }
   function go(name){
     if (!PAGES.includes(name)) name = 'home';
@@ -1151,19 +1155,10 @@ img{max-width:100%;display:block}
     setActiveMenu(name);
     try { history.replaceState(null, '', '#' + name); } catch(e){}
     if (cur === next){ window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-    if (switching) return;
-    switching = true;
-    cur.classList.add('leaving');
-    setTimeout(() => {
-      cur.classList.remove('active', 'leaving');
-      next.classList.add('active', 'entering');
-      window.scrollTo(0, 0);
-      setTimeout(() => {
-        next.classList.remove('entering');
-        switching = false;
-        onScroll();
-      }, 40);
-    }, 380);
+    cur.classList.remove('active');
+    next.classList.add('active');
+    window.scrollTo(0, 0);
+    onScroll();
   }
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-go]');
@@ -1175,12 +1170,8 @@ img{max-width:100%;display:block}
 
   // ปุ่มกลับขึ้นด้านบน → เลื่อนขึ้นนุ่ม ๆ แล้วกลับหน้า Home
   $('#toTop').addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (!$('#page-home').classList.contains('active')) {
-      const wait = () => (window.scrollY < 40) ? go('home') : setTimeout(wait, 60);
-      setTimeout(wait, 80);
-      setTimeout(() => go('home'), 1500); // กันไว้ ถ้าเลื่อนไม่สุด
-    }
+    if ($('#page-home').classList.contains('active')) window.scrollTo({ top: 0, behavior: 'smooth' });
+    else go('home');
   });
 
   /* ---------------- SCROLL: reveal / parallax / timeline ---------------- */
@@ -1220,27 +1211,16 @@ img{max-width:100%;display:block}
   /* ---------------- INTRO ---------------- */
   function runIntro(){
     const intro = $('#intro');
-    let ended = false, timer;
-    const end = () => {
-      if (ended) return; ended = true; clearTimeout(timer);
-      intro.classList.add('done');
-      document.body.classList.remove('locked');
-      setTimeout(() => intro.remove(), 1300);
-    };
+    if (!intro) return;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!CONFIG.showIntro || reduce){ intro.remove(); document.body.classList.remove('locked'); return; }
-
+    if (!CONFIG.showIntro || reduce){ intro.remove(); return; }
+    // ข้อความจาก CONFIG (การพิมพ์และการจบฉาก ทำด้วย CSS ทั้งหมด)
+    const out = $('#introType');
+    out.textContent = CONFIG.fullName;
+    out.style.setProperty('--steps', Math.max(1, CONFIG.fullName.length));
     $('#introNick').textContent = CONFIG.nickname;
-    const name = CONFIG.fullName; const out = $('#introType'); let i = 0;
-    const tick = () => {
-      out.textContent = name.slice(0, ++i);
-      if (i < name.length) timer = setTimeout(tick, 65 + Math.random() * 70);
-      else timer = setTimeout(() => {
-        $('#introNick').classList.add('show');
-        timer = setTimeout(end, 2000);
-      }, 550);
-    };
-    timer = setTimeout(tick, 800);
+    const end = () => intro.classList.add('done');
+    intro.addEventListener('animationend', e => { if (e.target === intro) intro.remove(); });
     $('#introSkip').addEventListener('click', end);
     intro.addEventListener('click', end);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'Enter') end(); }, { once: true });
