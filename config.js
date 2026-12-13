@@ -124,7 +124,7 @@ const CONFIG = {
    ===================================================================== */
 const MUSIC = {
   international: [ // เพลงสากล
-    { title: "Killshot", artist: "Magdalena Bay", url: "https://www.youtube.com/watch?v=lhfs1CzzUPM", thumb: "images/music/song01.jpg" },
+    { title: "Killshot", artist: "Magdalena Bay", url: "https://www.youtube.com/watch?v=El0AfTkxfyM", thumb: "images/music/song01.jpg" },
     { title: "BABYDOLL", artist: "Ari Abdul", url: "https://www.youtube.com/watch?v=evny_w98PjI", thumb: "images/music/song02.jpg" },
     { title: "Be My Baby", artist: "Ariana Grande", url: "https://www.youtube.com/watch?v=mbxaGzjCXP8", thumb: "images/music/song03.jpg" },
     { title: "Collide", artist: "Justine Skye ft. Tyga", url: "https://www.youtube.com/watch?v=29MQWQzvz7U", thumb: "images/music/song04.jpg" }
