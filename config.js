@@ -124,16 +124,20 @@ const CONFIG = {
    ===================================================================== */
 const MUSIC = {
   international: [ // เพลงสากล
-    { title: "Killshot (Slowed + Reverb)", artist: "Magdalena Bay", url: "https://www.youtube.com/watch?v=El0AfTkxfyM", thumb: "https://i.ytimg.com/vi/El0AfTkxfyM/hqdefault.jpg" },
+    { title: "Killshot (Slowed + Reverb)", artist: "Magdalena Bay", url: "https://www.youtube.com/watch?v=El0AfTkxfyM", thumb: "https://i.ytimg.com/vi/El0AfTkxfyM/maxresdefault.jpg" },
     { title: "BABYDOLL", artist: "Ari Abdul", url: "https://www.youtube.com/watch?v=evny_w98PjI", thumb: "images/music/song02.jpg" },
     { title: "Be My Baby", artist: "Ariana Grande", url: "https://www.youtube.com/watch?v=mbxaGzjCXP8", thumb: "images/music/song03.jpg" },
-    { title: "Collide", artist: "Justine Skye ft. Tyga", url: "https://www.youtube.com/watch?v=29MQWQzvz7U", thumb: "images/music/song04.jpg" }
+    { title: "Collide", artist: "Justine Skye ft. Tyga", url: "https://www.youtube.com/watch?v=29MQWQzvz7U", thumb: "images/music/song04.jpg" },
+    { title: "Heartbeat", artist: "Childish Gambino", url: "https://www.youtube.com/watch?v=dFVxGRekRSg", thumb: "https://i.ytimg.com/vi/dFVxGRekRSg/maxresdefault.jpg" },
+    { title: "No Scrubs", artist: "TLC", url: "https://www.youtube.com/watch?v=FrLequ6dUdM", thumb: "https://i.ytimg.com/vi/FrLequ6dUdM/maxresdefault.jpg" }
   ],
   thai: [ // เพลงไทย
     { title: "ฉลามชอบงับคุณ", artist: "Bonnadol feat. IIVY B", url: "https://www.youtube.com/watch?v=IkxhsTwNybU", thumb: "images/music/song05.jpg" },
     { title: "ห้ามใจไม่อยู่ (is it you?)", artist: "Earth Patravee", url: "https://www.youtube.com/watch?v=MFnKm6aB938", thumb: "images/music/song06.jpg" },
     { title: "The Trouble is.. ปัญหาของฉัน", artist: "Violette Wautier", url: "https://www.youtube.com/watch?v=SoPWNNwJz4A", thumb: "images/music/song07.jpg" },
-    { title: "โต๊ะริม (melt)", artist: "NONT TANONT", url: "https://www.youtube.com/watch?v=XqQMisU5En8", thumb: "images/music/song08.jpg" }
+    { title: "โต๊ะริม (melt)", artist: "NONT TANONT", url: "https://www.youtube.com/watch?v=XqQMisU5En8", thumb: "images/music/song08.jpg" },
+    { title: "ไม่ได้ลืมแค่ไม่ได้เจอ (Flashback)", artist: "guncharlie", url: "https://www.youtube.com/watch?v=YKYkRyB0CCA", thumb: "https://i.ytimg.com/vi/YKYkRyB0CCA/maxresdefault.jpg" },
+    { title: "ฤดูฝัน (Drizzle)", artist: "LANDOKMAI", url: "https://www.youtube.com/watch?v=Gj0KUP7HAWo", thumb: "https://i.ytimg.com/vi/Gj0KUP7HAWo/maxresdefault.jpg" }
   ],
   chinese: [ // เพลงจีน
     { title: "烂奇迹 (不小心惹了上帝)", artist: "杨羊烊", url: "https://www.youtube.com/watch?v=mBuoYV4OJpI", thumb: "images/music/song09.jpg" },
@@ -145,6 +149,8 @@ const MUSIC = {
     { title: "Drunk", artist: "Pamiredo (パミレド)", url: "https://www.youtube.com/watch?v=pPkIysZZByA", thumb: "images/music/song13.jpg" },
     { title: "Overdose", artist: "natori", url: "https://www.youtube.com/watch?v=--zACCrlmFQ", thumb: "images/music/song14.jpg" },
     { title: "宵祭り (Yoimatsuri)", artist: "TOMONARI SORA", url: "https://www.youtube.com/watch?v=vxJN8WmVtfE", thumb: "images/music/song15.jpg" },
-    { title: "寄り酔い (acoustic arrange ver.)", artist: "ダズビー (DAZBEE) cover", url: "https://www.youtube.com/watch?v=CIupJBDM7iA", thumb: "images/music/song16.jpg" }
+    { title: "寄り酔い (acoustic arrange ver.)", artist: "ダズビー (DAZBEE) cover", url: "https://www.youtube.com/watch?v=CIupJBDM7iA", thumb: "images/music/song16.jpg" },
+    { title: "結び", artist: "Ayumu Imazu", url: "https://www.youtube.com/watch?v=Gu1R9xNW7jM", thumb: "https://i.ytimg.com/vi/Gu1R9xNW7jM/maxresdefault.jpg" },
+    { title: "愛じゃない", artist: "DAZBEE", url: "https://www.youtube.com/watch?v=gqUStT2oax0", thumb: "https://i.ytimg.com/vi/gqUStT2oax0/maxresdefault.jpg" }
   ]
 };
